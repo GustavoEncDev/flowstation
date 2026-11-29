@@ -253,7 +253,7 @@ to the dashboard. External monitoring receives the scalar RF diagnostics.
 
 A receiver supporting `SysResourceSnapshot` can enable
 `report_system_resources = true` in the existing `[telemetry]` section. The flag
-is independent and defaults to false. It adds no fields to the existing
+also enables the SDR inventory below and defaults to false. It adds no fields to the existing
 `SysHealth` event, preserving its JSON and bitcode representation.
 
 A dedicated kernel-reader thread samples the station host about every two
@@ -314,6 +314,26 @@ be displayed as zero utilization or zero capacity. Complete active-call replay
 is still outside this resource event.
 
 Linux field semantics: [kernel proc filesystem documentation](https://www.kernel.org/doc/html/latest/filesystems/proc.html).
+
+## Optional active SDR inventory
+
+With `report_system_resources = true`, each `CellsSnapshot` is followed by a
+complete `SdrInventorySnapshot` for the current connection generation. The
+station reports only known SoapySDR models whose devices have opened successfully
+and whose cells have registered their PHY. Cells sharing a device report the
+same label individually. The model is the label Bost resolves from the opened
+device. The report omits configured device arguments, addresses and serials.
+
+```json
+{"SdrInventorySnapshot":{"generation":2,"cells":[{"cell":0,"model":"µCell BB"}]}}
+```
+
+Each snapshot replaces the previous inventory, including when the list is empty.
+If no current model is known for an online cell, that cell is omitted. Receivers
+should clear stale inventory after reconnect, when RF is no longer online, or
+after missing several 10-second reports. The host board (`board_model`) and the
+radio hardware (`model`) are separate observations. The existing
+`CellsSnapshot` and `SdrHealth` payloads are unchanged.
 
 ## Optional station-measured link latency
 

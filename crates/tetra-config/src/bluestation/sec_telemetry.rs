@@ -20,7 +20,7 @@ pub struct CfgTelemetry {
     pub radio_state_snapshot: bool,
     /// Report station-measured WebSocket Ping/Pong RTT only to a compatible receiver.
     pub report_link_latency: bool,
-    /// Export local Linux CPU/RAM and Raspberry Pi model to a compatible telemetry receiver.
+    /// Export local CPU/RAM, host board and active SDR models to a compatible receiver.
     pub report_system_resources: bool,
     /// Optional station name reported with the location (shown on the Brew server map)
     pub site_name: Option<String>,
@@ -50,7 +50,7 @@ pub struct CfgTelemetryDto {
     /// Report station-measured WebSocket Ping/Pong RTT only to a compatible receiver.
     #[serde(default)]
     pub report_link_latency: bool,
-    /// Export local Linux CPU/RAM and Raspberry Pi model to a compatible telemetry receiver.
+    /// Export local CPU/RAM, host board and active SDR models to a compatible receiver.
     #[serde(default)]
     pub report_system_resources: bool,
     /// Optional station name reported with the location

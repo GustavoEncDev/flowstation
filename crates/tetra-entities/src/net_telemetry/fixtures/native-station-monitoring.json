@@ -48,6 +48,17 @@
     }
   },
   {
+    "SdrInventorySnapshot": {
+      "generation": 7,
+      "cells": [
+        {
+          "cell": 0,
+          "model": "µCell BB"
+        }
+      ]
+    }
+  },
+  {
     "MsRegistration": {
       "issi": 2680001
     }

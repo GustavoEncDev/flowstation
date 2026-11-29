@@ -317,6 +317,16 @@ pub enum TelemetryEvent {
         #[serde(default)]
         memory_installed_bytes: Option<u64>,
     },
+    /// Open, registered SDRs by cell. A full replacement for this connection generation.
+    /// Appended to preserve the discriminants and payloads of existing bitcode events.
+    SdrInventorySnapshot { generation: u64, cells: Vec<SdrInventoryCell> },
+}
+
+#[derive(Debug, Clone, Encode, Decode, Serialize, Deserialize)]
+pub struct SdrInventoryCell {
+    pub cell: u8,
+    /// A known model label resolved from the open device by the station.
+    pub model: String,
 }
 
 /// One scheduler's explicit MCCH role, not an RF-power or packet-occupancy measurement.

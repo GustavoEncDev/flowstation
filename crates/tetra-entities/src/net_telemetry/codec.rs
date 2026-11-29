@@ -51,7 +51,7 @@ mod tests {
         // The monitoring receiver independently validates the same synthetic stream.
         // Re-encoding also catches extra JSON fields that Serde would otherwise ignore.
         let fixture: Vec<serde_json::Value> = serde_json::from_str(include_str!("fixtures/native-station-monitoring.json")).unwrap();
-        assert_eq!(fixture.len(), 26);
+        assert_eq!(fixture.len(), 27);
         for (index, expected) in fixture.into_iter().enumerate() {
             let bytes = serde_json::to_vec(&expected).unwrap();
             let event = TelemetryCodecJson

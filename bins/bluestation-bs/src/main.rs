@@ -188,7 +188,7 @@ fn start_control_worker(cfg: SharedConfig, command_dispatchers: HashMap<TetraEnt
 }
 
 /// One cell's view of an SDR shared with other cells, or why it could not be opened.
-type SharedSdrView = Result<HubCellDev<RxTxDevSoapySdr>, String>;
+type SharedSdrView = Result<(HubCellDev<RxTxDevSoapySdr>, Option<&'static str>), String>;
 
 /// Open every SDR that more than one cell names (`soapysdr.device`) once, and give each cell of
 /// the group its view of it ([`SdrHub`]). The group's first cell owns the hardware settings.
@@ -237,9 +237,10 @@ fn open_shared_sdrs(
         tetra_entities::rf_status::set_starting("SoapySdr");
         match RxTxDevSoapySdr::with_shared_carriers(&cells[owner].1, sink, &extra_carriers) {
             Ok(dev) => {
+                let model = dev.sdr_model();
                 let hub_views = SdrHub::new(dev, cell_carriers, device_carriers, DEFAULT_STEP_TIMEOUT);
                 for (id, view) in ids.into_iter().zip(hub_views) {
-                    views.insert(id, Ok(view));
+                    views.insert(id, Ok((view, model)));
                 }
             }
             Err(e) => {
@@ -260,9 +261,9 @@ fn try_attach_phy(router: &mut MessageRouter, cfg: &SharedConfig, tsink: Option<
     // Cells on one SDR: the device was opened once for the whole group (`open_shared_sdrs`).
     if let Some(view) = shared {
         return match view {
-            Ok(view) => {
+            Ok((view, model)) => {
                 router.register_entity(Box::new(PhyBs::new(cfg.clone(), view)));
-                tetra_entities::rf_status::set_online("SoapySdr", "shared SDR open, PHY registered");
+                tetra_entities::rf_status::set_online("SoapySdr", "shared SDR open, PHY registered", model);
                 eprintln!(" -> RF online (shared SoapySDR)");
                 true
             }
@@ -286,9 +287,10 @@ fn try_attach_phy(router: &mut MessageRouter, cfg: &SharedConfig, tsink: Option<
             eprintln!(" -> Opening SDR (dashboard already up)…");
             match RxTxDevSoapySdr::with_telemetry(cfg, tsink) {
                 Ok(rxdev) => {
+                    let model = rxdev.sdr_model();
                     let phy = PhyBs::new(cfg.clone(), rxdev);
                     router.register_entity(Box::new(phy));
-                    tetra_entities::rf_status::set_online("SoapySdr", "SDR open, PHY registered");
+                    tetra_entities::rf_status::set_online("SoapySdr", "SDR open, PHY registered", model);
                     eprintln!(" -> RF online (SoapySDR)");
                     true
                 }

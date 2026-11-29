@@ -162,11 +162,12 @@ impl<T: NetworkTransport> TelemetryWorker<T> {
         }
 
         // Queued state from before reconnect must not become fresh on the new connection.
-        // Wait for each MM/UMAC owner's response to the current request generation.
+        // Accept state only from producers that read the current request generation.
         if matches!(event,
             TelemetryEvent::RadioStateSnapshot { generation, .. }
             | TelemetryEvent::CellControlSnapshot { generation, .. }
             | TelemetryEvent::SysResourceSnapshot { generation, .. }
+            | TelemetryEvent::SdrInventorySnapshot { generation, .. }
             if *generation != self.radio_snapshot_generation
         ) {
             return;

@@ -2947,7 +2947,8 @@ impl DashboardServer {
                 | TelemetryEvent::RadioStateSnapshot { .. }
                 | TelemetryEvent::CellControlSnapshot { .. }
                 | TelemetryEvent::TelemetryLinkLatency { .. }
-                | TelemetryEvent::SysResourceSnapshot { .. } => {}
+                | TelemetryEvent::SysResourceSnapshot { .. }
+                | TelemetryEvent::SdrInventorySnapshot { .. } => {}
             }
         }
         if let Some(json) = msg {
@@ -3121,7 +3122,8 @@ fn event_to_ws_msg(event: &TelemetryEvent) -> Option<String> {
         TelemetryEvent::RadioStateSnapshot { .. }
         | TelemetryEvent::CellControlSnapshot { .. }
         | TelemetryEvent::TelemetryLinkLatency { .. }
-        | TelemetryEvent::SysResourceSnapshot { .. } => return None,
+        | TelemetryEvent::SysResourceSnapshot { .. }
+        | TelemetryEvent::SdrInventorySnapshot { .. } => return None,
         TelemetryEvent::MsRegistration { issi } => serde_json::json!({"type":"ms_registered","issi":issi}),
         TelemetryEvent::MsCell { issi, cell } => serde_json::json!({"type":"ms_cell","issi":issi,"cell":cell}),
         TelemetryEvent::CellRf { cell, event } => return cell_rf_ws_value(*cell, event).and_then(|v| serde_json::to_string(&v).ok()),
