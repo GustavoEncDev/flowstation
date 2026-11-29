@@ -152,9 +152,10 @@ fn start_telemetry_worker(cfg: SharedConfig, telemetry_source: TelemetrySource) 
         custom_root_certs,
     };
 
+    let report_link_latency = tcfg.report_link_latency;
     thread::spawn(move || {
         let transport = WebSocketTransport::new(ws_config);
-        let mut worker = TelemetryWorker::new(telemetry_source, transport);
+        let mut worker = TelemetryWorker::new(telemetry_source, transport).with_link_latency(report_link_latency);
         worker.run();
     })
 }
@@ -487,6 +488,9 @@ fn build_bs_stack(
     // (battery). Falls back gracefully if nothing is available.
     if let Some(ref sink) = tsink {
         tetra_entities::sys_telemetry::spawn_sys_health(sink.clone());
+        if cfg.config().telemetry.as_ref().is_some_and(|t| t.report_system_resources) {
+            tetra_entities::sys_telemetry::spawn_sys_resources(sink.clone());
+        }
         tetra_entities::net_dashboard::cells::spawn_cells_telemetry(sink.clone(), cfg.clone());
 
         // Background lite stack-health monitor — samples the global health registry and emits a
@@ -1014,7 +1018,7 @@ fn main() {
         // Single telemetry consumer: fan each event out to the dashboard, the Telegram alerter, and
         // the network telemetry worker — each independently optional.
         let (tee_sink, tee_source) = if has_telemetry_server {
-            let (a, b) = telemetry_channel();
+            let (a, b) = tetra_entities::net_telemetry::channel::telemetry_channel_with_snapshot_requests(&telemetry_source);
             (Some(a), Some(b))
         } else {
             (None, None)
